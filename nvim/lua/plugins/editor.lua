@@ -60,12 +60,34 @@ return {
     },
   },
 
-  -- Move/resize across Neovim splits AND Zellij/tmux/WezTerm/Kitty panes with the same keys.
-  -- Must not be lazy-loaded so it can talk to the multiplexer.
+  -- Detect tabs vs spaces and the indent width from the file itself, so <Tab>, >> and
+  -- auto-indent match what the formatter writes. Falls back to options.lua for empty files;
+  -- an .editorconfig that sets the indent wins. After saving, autocmds.lua detects again.
   {
-    "mrjones2014/smart-splits.nvim",
-    lazy = false,
+    "NMAC427/guess-indent.nvim",
+    event = { "BufReadPre", "BufNewFile" },
     opts = {},
+  },
+
+  -- Move/resize across Neovim splits AND Zellij/tmux panes with the same keys.
+  -- Must not be lazy-loaded so it can talk to the multiplexer.
+  -- v3 ships no multiplexer support of its own: each multiplexer is a separate backend plugin.
+  -- The first backend whose detect() succeeds wins; outside any multiplexer it falls back to
+  -- plain Neovim window movement.
+  {
+    "smart-splits-nvim/smart-splits.nvim",
+    version = "^3.0.0",
+    lazy = false,
+    dependencies = {
+      { "smart-splits-nvim/backend-zellij-lua", main = "smart-splits-backend-zellij-lua" },
+      { "smart-splits-nvim/backend-tmux", main = "smart-splits-backend-tmux" },
+    },
+    opts = {
+      mux = {
+        backend = { "smart-splits-backend-zellij-lua", "smart-splits-backend-tmux" },
+        warn_if_unusable = false, -- don't warn when nvim runs outside Zellij/tmux
+      },
+    },
     config = function(_, opts)
       local ss = require("smart-splits")
       ss.setup(opts)

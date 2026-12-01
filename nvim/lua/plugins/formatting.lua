@@ -30,7 +30,11 @@ return {
         if clang_fts[vim.bo[buf].filetype] and not has_clang_format(buf) then
           vim.notify("No .clang-format in this project: formatting with LLVM style", vim.log.levels.INFO)
         end
-        require("conform").format({ async = true })
+        require("conform").format({ async = true }, function(err)
+          if not err then
+            require("guess-indent").set_from_buffer(buf, true, true) -- match the new indentation
+          end
+        end)
       end,
       mode = { "n", "x" },
       desc = "Format file/selection",
