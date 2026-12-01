@@ -68,6 +68,19 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- Keep the indentation in sync with the formatter: guess-indent.nvim (plugins/editor.lua) reads
+-- it from the file when you open it. Formatting can change it (a new file, or a project whose
+-- formatter disagrees with the file), so read it again from the formatted text after each save.
+vim.api.nvim_create_autocmd("BufWritePost", {
+  group = augroup("indent_after_format"),
+  callback = function(ev)
+    local ok, guess = pcall(require, "guess-indent")
+    if ok then
+      guess.set_from_buffer(ev.buf, true, true) -- respects .editorconfig and excluded buffers
+    end
+  end,
+})
+
 -- Create missing parent directories when saving a new file
 vim.api.nvim_create_autocmd("BufWritePre", {
   group = augroup("auto_mkdir"),
