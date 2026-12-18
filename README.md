@@ -17,7 +17,6 @@ well-maintained plugins and mnemonic keymaps you can learn in a few weeks.
 - [Update, reset, uninstall](#update-reset-uninstall)
 - [One config, every machine](#one-config-every-machine)
 - [Daily workflow (any language)](#daily-workflow-any-language)
-- [Working with a coding agent](#working-with-a-coding-agent)
 - [How the config is organized](#how-the-config-is-organized)
 - [Plugins](#plugins)
 - [Keymaps](#keymaps) (and the one-page [cheat sheet](CHEATSHEET.md))
@@ -47,8 +46,6 @@ well-maintained plugins and mnemonic keymaps you can learn in a few weeks.
 - **Clipboard over SSH**: when you yank on the server, the text lands on your laptop's clipboard (OSC 52).
 - **Transparent One Dark Pro theme** (no italics), with tokyonight and catppuccin one keystroke away (`<Space>uC`).
 - **Discoverability**: press `<Space>` and wait, and a menu shows every command.
-- **Made for reviewing agent work**: files an agent changes reload on their own, `<Space>y` copies
-  `path:line` references and code for the agent's prompt, `<Space>gR` reviews a whole branch, `ZR` restarts.
 
 ## Requirements
 
@@ -227,29 +224,6 @@ Working in several places at once? `<Space>|` splits the screen, `<C-h/l>` moves
 **Adding a language** takes a minute, see [Languages](#adding-a-language). Highlighting installs itself;
 you only pick the language server.
 
-## Working with a coding agent
-
-Run the agent (Claude Code, Codex, OpenCode, ...) in its own Zellij/tmux pane next to Neovim, not in
-the `<C-/>` terminal: `ZR` restarts Neovim and would end it. Neovim is where you point the agent at
-code and review what it wrote.
-
-| Step | Keys | Notes |
-|---|---|---|
-| Point the agent at code | `<Space>yp` | copies `src/app.py:42`, or `src/app.py:40-55` for a visual selection (path from the git root) |
-| Paste code with its location | `<Space>yc` | the line or selection as a Markdown code block under its `path:lines` |
-| Hand over an error | `<Space>yd` | the diagnostics on the line (or selection) as `path:line:col: error [source]: message` |
-| Watch it edit | (automatic) | files it changes reload in Neovim; you get a "Reloaded" notice |
-| Review one change at a time | `]h` / `[h`, `<Space>ghp` | stage a hunk you accept with `<Space>ghs`, undo one with `<Space>ghr` |
-| Review everything | `<Space>gd` uncommitted, `<Space>gR` the whole branch | `<Space>gR`: everything since the branch left main, commits and uncommitted edits together |
-| Commit | `<Space>gg` | or let the agent commit and read it with `<Space>gl` |
-| Pick up config changes | `ZR` | restarts Neovim and reopens your windows and files |
-
-The copied text goes to the system clipboard (over SSH too, see [Remote development](#remote-development-and-zellij)),
-so paste it into the agent with your terminal's paste key. `<Space>yP` copies the absolute path instead.
-
-If you had unsaved edits in a file the agent also changed, Neovim asks which version to keep
-(`L`oad the agent's, or `O`K to keep yours).
-
 ## How the config is organized
 
 ```
@@ -354,6 +328,7 @@ option. Search all keymaps with `<Space>sk`. Keys are grouped by a mnemonic lett
 | `gc{motion}` / `gcc` | normal | comment (built in), e.g. `gcip` comments a paragraph |
 | `<Space>qq` | normal | quit all |
 | `ZR` | normal | restart Neovim, keeping windows and files (after a config change) |
+| `<Space>yp` / `yP` | normal, visual | copy `src/app.py:42` (or `:40-55` for a selection) / with the absolute path |
 | `<Space>?` | normal | keymaps local to this buffer |
 | `<Space>l` / `<Space>cm` | normal | plugin manager (Lazy) / tool installer (Mason) |
 | `<Space>n` / `<Space>un` | normal | notification history / dismiss |

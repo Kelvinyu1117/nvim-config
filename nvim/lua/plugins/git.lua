@@ -45,8 +45,8 @@ return {
       { "<leader>gd", "<cmd>DiffviewOpen<cr>", desc = "Diff view (working tree)" },
       { "<leader>gD", "<cmd>DiffviewClose<cr>", desc = "Close diff view" },
       { "<leader>gF", "<cmd>DiffviewFileHistory %<cr>", desc = "File history (diffview)" },
-      -- Review a whole branch, e.g. an agent's work: everything that changed since it forked
-      -- from the default branch, commits and uncommitted edits together.
+      -- Review a whole branch before opening a PR: everything that changed since it forked from
+      -- the default branch, commits and uncommitted edits together.
       {
         "<leader>gR",
         function()
