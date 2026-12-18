@@ -45,6 +45,31 @@ return {
       { "<leader>gd", "<cmd>DiffviewOpen<cr>", desc = "Diff view (working tree)" },
       { "<leader>gD", "<cmd>DiffviewClose<cr>", desc = "Close diff view" },
       { "<leader>gF", "<cmd>DiffviewFileHistory %<cr>", desc = "File history (diffview)" },
+      -- Review a whole branch, e.g. an agent's work: everything that changed since it forked
+      -- from the default branch, commits and uncommitted edits together.
+      {
+        "<leader>gR",
+        function()
+          local function git(args)
+            local r = vim.system(vim.list_extend({ "git" }, args), { text = true }):wait()
+            return r.code == 0 and vim.trim(r.stdout) or nil
+          end
+          local bases = { "origin/main", "origin/master", "main", "master" }
+          local default = git({ "rev-parse", "--abbrev-ref", "origin/HEAD" }) -- set by `git clone`
+          if default then
+            table.insert(bases, 1, default)
+          end
+          for _, base in ipairs(bases) do
+            local fork = git({ "merge-base", "HEAD", base })
+            if fork then
+              vim.notify("Changes since " .. base, vim.log.levels.INFO, { title = "Diffview" })
+              return vim.cmd("DiffviewOpen " .. fork)
+            end
+          end
+          vim.notify("No main/master branch found; try :DiffviewOpen <branch>", vim.log.levels.WARN)
+        end,
+        desc = "Review branch vs main (diffview)",
+      },
     },
   },
 }

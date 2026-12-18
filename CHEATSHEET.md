@@ -22,6 +22,7 @@ Everyday operations for this config on one page. `<Space>` is the leader; `<C-x>
 - [Run, test, debug](#run-test-debug)
 - [Add a language](#add-a-language)
 - [Git](#git)
+- [Coding agents](#coding-agents)
 - [Folds, macros, marks](#folds-macros-marks)
 - [Getting help](#getting-help)
 
@@ -329,8 +330,22 @@ Full checklist in the [README](README.md#adding-a-language).
 | Stage / undo the change | `<Space>ghs` / `<Space>ghr` |
 | Blame this line / file | `<Space>gb` / `<Space>gA` |
 | Side-by-side diff / close | `<Space>gd` / `<Space>gD` |
+| Review the whole branch (vs main) | `<Space>gR` |
 | File history | `<Space>gF` |
 | Open the file on GitHub | `<Space>gB` |
+
+## Coding agents
+
+Run the agent in a Zellij/tmux pane beside Neovim. See [the README](README.md#working-with-a-coding-agent).
+
+| Do this | Keys |
+|---|---|
+| Copy `path:line` for the agent (a range in visual mode) | `<Space>yp` (`<Space>yP` absolute) |
+| Copy code with its `path:lines` | `<Space>yc` |
+| Copy the errors on this line | `<Space>yd` |
+| See the agent's edits | automatic: changed files reload |
+| Review the whole branch | `<Space>gR` |
+| Restart Neovim, keep windows | `ZR` |
 
 ## Folds, macros, marks
 

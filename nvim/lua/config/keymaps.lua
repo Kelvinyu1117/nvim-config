@@ -95,6 +95,85 @@ map("n", "<leader>rf", function()
   })
 end, { desc = "Run current file" })
 
+-- Working with a coding agent (Claude Code, Codex, ...) running in another Zellij/tmux pane.
+-- <Space>y copies references the agent understands: `src/app.py:42` or `src/app.py:40-55`
+-- (relative to the git root, like the agent's own paths), the selected code, or diagnostics.
+-- Paste them into the agent's prompt. Over SSH they still reach your laptop's clipboard (OSC 52).
+local function rel_path(buf)
+  local file = vim.api.nvim_buf_get_name(buf)
+  local root = vim.fs.root(buf, ".git") or vim.fn.getcwd()
+  return vim.fs.relpath(root, file) or vim.fn.fnamemodify(file, ":~")
+end
+
+-- Line range: the selection in visual mode (then leaves it), else the cursor line.
+local function line_range()
+  local a, b = vim.fn.line("v"), vim.fn.line(".")
+  if vim.fn.mode():find("^[vV\22]") then
+    vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+  else
+    a = b
+  end
+  return math.min(a, b), math.max(a, b)
+end
+
+local function lines_suffix(s, e)
+  return s == e and (":" .. s) or (":%d-%d"):format(s, e)
+end
+
+local function copy(text, what)
+  vim.fn.setreg('"', text) -- `p` pastes it even without a system clipboard
+  pcall(vim.fn.setreg, "+", text)
+  vim.notify(what, vim.log.levels.INFO, { title = "Copied" })
+end
+
+map({ "n", "x" }, "<leader>yp", function()
+  local s, e = line_range()
+  local ref = rel_path(0) .. lines_suffix(s, e)
+  copy(ref, ref)
+end, { desc = "Copy path:line (for agents)" })
+
+map({ "n", "x" }, "<leader>yP", function()
+  local s, e = line_range()
+  local ref = vim.api.nvim_buf_get_name(0) .. lines_suffix(s, e)
+  copy(ref, ref)
+end, { desc = "Copy absolute path:line" })
+
+map({ "n", "x" }, "<leader>yc", function()
+  local s, e = line_range()
+  local code = table.concat(vim.api.nvim_buf_get_lines(0, s - 1, e, false), "\n")
+  local ref = rel_path(0) .. lines_suffix(s, e)
+  copy(("%s\n```%s\n%s\n```\n"):format(ref, vim.bo.filetype, code), ref .. " (as a code block)")
+end, { desc = "Copy code with path:lines (for agents)" })
+
+map({ "n", "x" }, "<leader>yd", function()
+  local s, e = line_range()
+  local out = {}
+  for _, d in ipairs(vim.diagnostic.get(0)) do
+    if d.lnum + 1 >= s and d.lnum + 1 <= e then
+      local sev = vim.diagnostic.severity[d.severity]:lower()
+      local src = d.source and (" [" .. d.source .. "]") or ""
+      out[#out + 1] = ("%s:%d:%d: %s%s: %s"):format(rel_path(0), d.lnum + 1, d.col + 1, sev, src, d.message)
+    end
+  end
+  if #out == 0 then
+    vim.notify("No diagnostics on these lines", vim.log.levels.WARN)
+    return
+  end
+  copy(table.concat(out, "\n"), #out .. " diagnostic(s)")
+end, { desc = "Copy diagnostics with path:line (for agents)" })
+
+-- `ZR` restarts Neovim and reopens your windows and buffers: use it after changing the config
+-- (or after an agent did). Built in from Neovim 0.13; this adds the same for 0.12, where
+-- :restart doesn't keep the session by itself. Restarting ends :terminal jobs, so run agents in a
+-- Zellij/tmux pane rather than in <C-/>.
+if vim.fn.has("nvim-0.13") == 0 then
+  map("n", "ZR", function()
+    local session = vim.fn.stdpath("state") .. "/restart-session.vim"
+    vim.cmd("mksession! " .. vim.fn.fnameescape(session))
+    vim.cmd("restart source " .. vim.fn.fnameescape(session))
+  end, { desc = "Restart Neovim (keep windows)" })
+end
+
 -- Misc
 map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit all" })
 map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Plugin manager (Lazy)" })

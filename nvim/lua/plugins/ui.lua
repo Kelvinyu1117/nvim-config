@@ -54,6 +54,7 @@ return {
         { "<leader>t", group = "test" },
         { "<leader>u", group = "ui toggles" },
         { "<leader>x", group = "diagnostics/quickfix" },
+        { "<leader>y", group = "copy for agents", mode = { "n", "x" } },
         { "<leader>w", group = "windows", proxy = "<c-w>" },
         { "[", group = "prev" },
         { "]", group = "next" },
