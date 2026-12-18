@@ -219,6 +219,7 @@ A *buffer* is an open file. Splits and tabs only show buffers.
 | File explorer | `<Space>e` (`a` add, `r` rename, `d` delete, `c` copy, `m` move, `?` help) |
 | Close the file | `<Space>bd` (`<Space>bo` closes all others) |
 | Save as | `:saveas newname` |
+| Copy `file:line` (a range in visual mode) | `<Space>yp` (`<Space>yP` absolute path) |
 | Open a config file | `<Space>fc` |
 | Restore the last session for this folder | `<Space>qs` |
 
@@ -329,6 +330,7 @@ Full checklist in the [README](README.md#adding-a-language).
 | Stage / undo the change | `<Space>ghs` / `<Space>ghr` |
 | Blame this line / file | `<Space>gb` / `<Space>gA` |
 | Side-by-side diff / close | `<Space>gd` / `<Space>gD` |
+| Review the whole branch (vs main) | `<Space>gR` |
 | File history | `<Space>gF` |
 | Open the file on GitHub | `<Space>gB` |
 

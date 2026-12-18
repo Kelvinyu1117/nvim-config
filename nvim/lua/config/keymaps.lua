@@ -95,6 +95,42 @@ map("n", "<leader>rf", function()
   })
 end, { desc = "Run current file" })
 
+-- Copy a reference to the code: `src/app.py:42`, or `src/app.py:40-55` for a visual selection
+-- (path from the git root). For PR comments, issues, chat. Over SSH it still reaches your
+-- laptop's clipboard (OSC 52).
+local function copy_ref(absolute)
+  return function()
+    local s, e = vim.fn.line("v"), vim.fn.line(".")
+    if vim.fn.mode():find("^[vV\22]") then
+      vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+    else
+      s = e
+    end
+    s, e = math.min(s, e), math.max(s, e)
+    local file = vim.api.nvim_buf_get_name(0)
+    if not absolute then
+      file = vim.fs.relpath(vim.fs.root(0, ".git") or vim.fn.getcwd(), file) or vim.fn.fnamemodify(file, ":~")
+    end
+    local ref = file .. (s == e and (":" .. s) or (":%d-%d"):format(s, e))
+    vim.fn.setreg('"', ref) -- `p` pastes it even without a system clipboard
+    pcall(vim.fn.setreg, "+", ref)
+    vim.notify(ref, vim.log.levels.INFO, { title = "Copied" })
+  end
+end
+map({ "n", "x" }, "<leader>yp", copy_ref(false), { desc = "Copy path:line" })
+map({ "n", "x" }, "<leader>yP", copy_ref(true), { desc = "Copy absolute path:line" })
+
+-- `ZR` restarts Neovim and reopens your windows and buffers: use it after changing the config.
+-- Built in from Neovim 0.13; this adds the same for 0.12, where :restart doesn't keep the
+-- session by itself. Restarting ends jobs in the <C-/> terminal.
+if vim.fn.has("nvim-0.13") == 0 then
+  map("n", "ZR", function()
+    local session = vim.fn.stdpath("state") .. "/restart-session.vim"
+    vim.cmd("mksession! " .. vim.fn.fnameescape(session))
+    vim.cmd("restart source " .. vim.fn.fnameescape(session))
+  end, { desc = "Restart Neovim (keep windows)" })
+end
+
 -- Misc
 map("n", "<leader>qq", "<cmd>qa<cr>", { desc = "Quit all" })
 map("n", "<leader>l", "<cmd>Lazy<cr>", { desc = "Plugin manager (Lazy)" })

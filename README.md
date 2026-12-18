@@ -327,6 +327,8 @@ option. Search all keymaps with `<Space>sk`. Keys are grouped by a mnemonic lett
 | `P` | visual | paste over the selection without losing what you yanked |
 | `gc{motion}` / `gcc` | normal | comment (built in), e.g. `gcip` comments a paragraph |
 | `<Space>qq` | normal | quit all |
+| `ZR` | normal | restart Neovim, keeping windows and files (after a config change) |
+| `<Space>yp` / `yP` | normal, visual | copy `src/app.py:42` (or `:40-55` for a selection) / with the absolute path |
 | `<Space>?` | normal | keymaps local to this buffer |
 | `<Space>l` / `<Space>cm` | normal | plugin manager (Lazy) / tool installer (Mason) |
 | `<Space>n` / `<Space>un` | normal | notification history / dismiss |
@@ -460,6 +462,7 @@ Want a literal tab while the menu is open? Press `<C-e>` first, or `<C-v><Tab>`.
 | `<Space>ghS` / `ghR` | stage / reset whole file |
 | `<Space>ghp` | preview hunk |
 | `<Space>gd` / `gD` | open / close diff view |
+| `<Space>gR` | review the whole branch: every change since it left main, committed or not |
 | `<Space>gF` / `gf` | file history (diffview / lazygit) |
 | `<Space>gl` | git log (lazygit) |
 | `<Space>gB` | open file on GitHub/GitLab |
@@ -844,6 +847,8 @@ Not installed, to keep things lean. Add them once the basics feel natural.
 - **Search & replace across files**: [grug-far.nvim](https://github.com/MagicDuck/grug-far.nvim).
 - **Markdown**: [render-markdown.nvim](https://github.com/MeanderingProgrammer/render-markdown.nvim).
 - **UI**: [noice.nvim](https://github.com/folke/noice.nvim), which replaces the command line and messages UI.
+  Neovim's own redesign of it, `ui2`, is still experimental: try it with `require("vim._core.ui2").enable()`
+  at the end of `options.lua`.
 - **Built-in plugin manager**: Neovim 0.12 ships `vim.pack`. lazy.nvim is kept here for lazy-loading
   and the lockfile UI, but `vim.pack` is worth watching.
 

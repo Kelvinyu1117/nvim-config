@@ -10,13 +10,24 @@ vim.api.nvim_create_autocmd("TextYankPost", {
   end,
 })
 
--- Reload files changed outside of Neovim
-vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave" }, {
+-- Reload files changed outside of Neovim (git checkout/rebase, a script in another pane). Neovim 0.13+
+-- watches open files and reloads them by itself; on 0.12 FocusGained alone isn't enough, since
+-- inside Zellij/tmux moving between panes doesn't always reach Neovim as a focus event. So also
+-- check when you enter a buffer or pause (CursorHold, after 'updatetime').
+-- Unmodified buffers reload silently ('autoread' is on by default); if you have unsaved edits to a
+-- file that also changed on disk, Neovim asks which version to keep.
+vim.api.nvim_create_autocmd({ "FocusGained", "TermClose", "TermLeave", "BufEnter", "CursorHold" }, {
   group = augroup("checktime"),
   callback = function()
-    if vim.o.buftype ~= "nofile" then
+    if vim.o.buftype ~= "nofile" and vim.fn.getcmdwintype() == "" then
       vim.cmd("checktime")
     end
+  end,
+})
+vim.api.nvim_create_autocmd("FileChangedShellPost", {
+  group = augroup("checktime_notify"),
+  callback = function(ev)
+    vim.notify("Reloaded " .. vim.fn.fnamemodify(ev.file, ":~:."), vim.log.levels.INFO, { title = "Changed on disk" })
   end,
 })
 
